@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 HOKUYO AUTOMATIC CO., LTD.
+# SPDX-License-Identifier: Apache-2.0
+name: uam_hmi
+description: "Browser HMI for Hokuyo UAM safety-area display and editing (gRPC-Web client)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  fixnum: ^1.1.1
+  grpc: ^5.2.0
+  image: ^4.12.0
+  protobuf: ^6.1.0
+  web: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Bundled so Japanese renders without internet access on the panel (SIL OFL 1.1, see OFL.txt).
+  fonts:
+    - family: NotoSansJP
+      fonts:
+        - asset: assets/fonts/NotoSansJP.ttf

@@ -1,0 +1,235 @@
+// SPDX-FileCopyrightText: 2026 HOKUYO AUTOMATIC CO., LTD.
+// SPDX-License-Identifier: Apache-2.0
+
+syntax = "proto3";
+
+package uam.v1;
+
+
+// Display, planning and monitoring only. Nothing in this API writes to a scanner:
+// certified settings are written with UAM Project Designer.
+service UamService {
+  rpc GetConfig(GetConfigRequest) returns (Config);
+  rpc UpdateConfig(Config) returns (Config);
+
+  // Server streaming. The server ends each call after a while with status OK and the client
+  // calls again: a browser keeps every byte of one gRPC-Web response in memory. Some security
+  // software holds a browser's HTTP response until it is complete; the web client detects that
+  // and asks for short calls (max_duration_ms) instead.
+  rpc StreamScans(StreamScansRequest) returns (stream ScanFrame);
+
+  rpc GetAreas(GetAreasRequest) returns (AreaSet);
+  rpc SaveAreas(SaveAreasRequest) returns (AreaSet);
+  rpc ReadAreasFromScanner(ReadAreasFromScannerRequest) returns (AreaSet);
+
+  rpc ImportAreaFile(ImportAreaFileRequest) returns (ImportAreaFileResponse);
+  rpc ExportXml(ExportXmlRequest) returns (ExportXmlResponse);
+  rpc ExportJson(ExportJsonRequest) returns (ExportJsonResponse);
+  rpc Validate(ValidateRequest) returns (ValidateResponse);
+
+  rpc Diagnose(DiagnoseRequest) returns (DiagnoseResponse);
+
+  // 3D models from STEP files, tessellated by the server (needs a build with OpenCASCADE).
+  rpc UploadModel(UploadModelRequest) returns (Config);
+  rpc RemoveModel(RemoveModelRequest) returns (Config);
+  rpc GetMesh(GetMeshRequest) returns (Mesh);
+}
+
+message Point {
+  double x = 1;  // mm, forward
+  double y = 2;  // mm, left
+}
+
+// Scanner pose in the robot frame (x forward, y left, z up).
+message Mount {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+  double yaw_deg = 4;
+}
+
+message Scanner {
+  string id = 1;
+  string name = 2;
+  string host = 3;     // empty when simulated
+  int32 port = 4;
+  string mode = 5;     // "auto", "single" or "continuous"
+  string simulate = 6; // "", "LP", "LPA" or "LECA"
+  Mount mount = 7;
+}
+
+message Robot {
+  string name = 1;
+  repeated Point footprint = 2;  // outline in the robot frame
+  double height_mm = 3;
+  Model model = 4;               // drawn in the robot frame
+}
+
+message Config {
+  Robot robot = 1;
+  repeated Scanner scanners = 2;
+  // One UAM shape for every scanner, placed in each scanner's frame (origin = optical centre,
+  // x forward, y left, z up).
+  Model scanner_model = 3;
+}
+
+// Where a model sits: p' = R(roll, pitch, yaw) * (p * scale) + (x, y, z), in mm and degrees.
+message ModelPose {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+  double roll_deg = 4;
+  double pitch_deg = 5;
+  double yaw_deg = 6;
+  double scale = 7;   // 0 means 1
+}
+
+message Model {
+  string file_name = 1;   // the STEP file as uploaded; empty = no model
+  uint32 triangles = 2;
+  ModelPose pose = 3;
+  uint64 revision = 4;    // changes with every upload, to refresh cached meshes
+}
+
+message UploadModelRequest {
+  string target = 1;      // "robot" or "scanner"
+  string file_name = 2;
+  bytes content = 3;      // STEP (AP203/AP214/AP242)
+}
+
+message RemoveModelRequest { string target = 1; }
+message GetMeshRequest { string target = 1; }
+
+// Triangle soup in the model's own frame, mm.
+message Mesh {
+  bytes positions = 1;    // float32 little endian, x y z for each of the 3 corners of every triangle
+  bytes colors = 2;       // r g b for every triangle
+  uint32 triangles = 3;
+}
+
+message GetConfigRequest {}
+
+message StreamScansRequest {
+  repeated string scanner_ids = 1;  // empty = all
+  uint32 max_duration_ms = 2;       // end the call after this; 0 = server default (20 s)
+}
+
+message StepRange {
+  int32 start = 1;
+  int32 end = 2;
+}
+
+message ScanFrame {
+  string scanner_id = 1;
+  bool connected = 2;
+  string message = 3;           // why there is no data, in Japanese
+  string model = 4;             // e.g. "UAM-05LPA"
+  int32 operating_mode = 5;     // 0 normal, 1 setting
+  int32 area_number = 6;        // 1-based
+  string area_name = 7;
+  bool error = 8;
+  string error_display = 9;
+  bool lockout = 10;
+  repeated bool protection = 11;  // true = object detected
+  repeated bool warning = 12;
+  bool contamination = 13;
+  bool laser_off = 14;
+  uint32 timestamp = 15;
+  repeated uint32 distances = 16; // 1081 steps, mm
+  repeated StepRange protection_hits = 17;
+  repeated StepRange warning_hits = 18;
+  bool zone_mismatch = 19;      // drawn zones disagree with the scanner's own detection
+}
+
+message Zone {
+  string kind = 1;              // protection1..5, warning1..4
+  repeated Point points = 2;
+}
+
+message Area {
+  int32 number = 1;
+  string name = 2;
+  repeated Zone zones = 3;
+  int32 xml_index = 4;          // position in the opened XML, -1 if the area is new
+}
+
+message AreaSet {
+  string model = 1;
+  Mount mount = 2;
+  repeated Area areas = 3;
+}
+
+message GetAreasRequest { string scanner_id = 1; }
+
+message SaveAreasRequest {
+  string scanner_id = 1;
+  AreaSet areas = 2;
+}
+
+message ReadAreasFromScannerRequest {
+  string scanner_id = 1;
+  repeated int32 numbers = 2;
+}
+
+message ImportAreaFileRequest {
+  bytes content = 1;
+  string model = 2;             // used for XML, which does not name the model
+}
+
+message ImportAreaFileResponse {
+  AreaSet areas = 1;
+  string source_xml = 2;        // empty for JSON
+}
+
+message ResponseOption {
+  int32 on_delay_ms = 1;
+  int32 off_delay_ms = 2;
+  int32 min_width_mm = 3;
+}
+
+message ExportXmlRequest {
+  AreaSet areas = 1;
+  string source_xml = 2;        // the XML that was opened, empty for a new file
+  int32 only_area = 3;          // 0 = all areas
+  ResponseOption option = 4;    // applied to newly created protection zones
+}
+
+message ExportXmlResponse {
+  string xml = 1;
+  repeated string notes = 2;
+  bool blocked = 3;             // not produced: Project Designer would reject it
+}
+
+message ExportJsonRequest { AreaSet areas = 1; }
+message ExportJsonResponse { string json = 1; }
+
+message ValidateRequest {
+  AreaSet areas = 1;
+  int32 only_area = 2;
+}
+
+message Issue {
+  string level = 1;             // "bad" or "info"
+  string text = 2;
+}
+
+message ValidateResponse {
+  repeated Issue issues = 1;
+  repeated string project_designer_settings = 2;
+}
+
+message DiagnoseRequest {
+  string host = 1;
+  int32 port = 2;
+}
+
+message DiagnoseStep {
+  string name = 1;
+  bool ok = 2;
+  string detail = 3;
+}
+
+message DiagnoseResponse {
+  repeated DiagnoseStep steps = 1;
+  string advice = 2;
+}

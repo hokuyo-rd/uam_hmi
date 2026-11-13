@@ -1,0 +1,28 @@
+UAM HMI
+Copyright 2026 HOKUYO AUTOMATIC CO., LTD.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This source distribution bundles the following third-party components, each under its own
+license, which is included next to it:
+
+  * cpp-httplib 0.18.3, MIT License
+    server/third_party/httplib/LICENSE
+  * pugixml 1.14, MIT License
+    server/third_party/pugixml/LICENSE.md
+  * nlohmann/json 3.11.3, MIT License
+    server/third_party/nlohmann/LICENSE.MIT
+  * Noto Sans JP, SIL Open Font License 1.1
+    frontend/assets/fonts/OFL.txt
+
+Built programs also use libraries that are not part of this source distribution. Binary
+distributions must carry their notices too:
+
+  * Protocol Buffers, BSD 3-Clause License (linked into the server)
+  * Open Cascade Technology, LGPL 2.1 with the OCCT exception (optional, for STEP models;
+    linked as shared libraries when built with the prebuilt package)
+  * Flutter, Dart and the Dart packages listed in frontend/pubspec.lock, mostly BSD 3-Clause
+    (the web build lists them all in assets/NOTICES)
+
+Product names mentioned in this distribution are trademarks or registered trademarks of their
+respective owners.

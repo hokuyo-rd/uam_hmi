@@ -1,0 +1,16 @@
+# build output
+server/build/
+frontend/build/
+frontend/.dart_tool/
+
+# runtime data written by uam_hmi (configuration, zone files, uploaded STEP models)
+config.json
+data/
+*.tmp
+
+# editors and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

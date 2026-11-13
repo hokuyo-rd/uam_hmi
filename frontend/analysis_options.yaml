@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 HOKUYO AUTOMATIC CO., LTD.
+# SPDX-License-Identifier: Apache-2.0
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - lib/gen/**  # generated from proto/uam/v1/uam.proto
+    - web/**

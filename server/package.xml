@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<!-- SPDX-FileCopyrightText: 2026 HOKUYO AUTOMATIC CO., LTD. -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<package format="3">
+  <name>uam_hmi</name>
+  <version>0.1.0</version>
+  <description>
+    Browser HMI for Hokuyo UAM-05LP / LPA / LECA safety areas: live scan and zone display,
+    zone editing and UAM Project Designer XML export, served over gRPC-Web. Display and
+    planning only; it does not publish ROS topics and never writes to a scanner.
+  </description>
+  <!-- TODO: replace with the public contact address before publishing -->
+  <maintainer email="maintainer@example.com">UAM HMI maintainers</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <build_depend>protobuf-dev</build_depend>
+  <exec_depend>protobuf</exec_depend>
+  <!-- STEP models (optional): libocct-data-exchange-dev, libocct-ocaf-dev and friends; see README.md -->
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
