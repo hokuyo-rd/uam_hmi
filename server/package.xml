@@ -18,7 +18,9 @@
 
   <build_depend>protobuf-dev</build_depend>
   <exec_depend>protobuf</exec_depend>
-  <!-- STEP models (optional): libocct-data-exchange-dev, libocct-ocaf-dev and friends; see README.md -->
+  <!-- STEP models need OpenCASCADE from apt (there is no rosdep key): libocct-data-exchange-dev,
+       libocct-ocaf-dev, libocct-visualization-dev, libocct-modeling-algorithms-dev,
+       libocct-modeling-data-dev, libocct-foundation-dev. See README.md. -->
 
   <export>
     <build_type>ament_cmake</build_type>

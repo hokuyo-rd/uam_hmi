@@ -54,6 +54,8 @@
     [UAM HMI が出力した XML を、UAM Project Designer に取り込んで UAM に書き込む一連の作業],
     [ブラウザ・端末],
     [Microsoft Edge、Firefox、Safari。タブレットとタッチ操作。別の PC やタブレットからネットワーク越しに開くこと（`--listen 0.0.0.0`）],
+    [インストール],
+    [クリーンな PC で、インストールの手順を最初から最後まで通すこと。確認したのは、vcpkg・Flutter・micromamba・OpenCASCADE の導入と、ビルド・起動まで。Git・CMake・Visual Studio のインストーラーでの導入、スクリプト実行の許可の変更、GitHub からの取得は実行していない。開発ツールのない PC への配置（Visual C++ 再頒布可能パッケージを入れた PC での実行）],
     [運用],
     [長時間の連続運転。無線 LAN での利用],
   ),

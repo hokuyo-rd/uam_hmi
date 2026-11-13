@@ -75,7 +75,7 @@ LICENSE, NOTICE               Apache License 2.0 と第三者の表示
     [`worker`], [UAM ごとのスレッド。接続・再接続、取得方式の切り替え、最新フレームの保持、ジョブの実行],
     [`area`], [領域のモデル、uam-area/1 JSON、検証、多角形と 1081 ステップの相互変換、侵入判定],
     [`pdxml`], [UAM Project Designer XML の読込と、修正箇所だけを書き換える出力],
-    [`model`], [STEP の読込とメッシュ化（OpenCASCADE、任意）],
+    [`model`], [STEP の読込とメッシュ化（OpenCASCADE）],
     [`config`], [設定ファイル（#path[config.json]）の読み書き],
     [`convert`], [API のメッセージと内部の型の変換],
     [`diagnose`], [接続診断],

@@ -4,6 +4,8 @@
 
 > **表示・検討用です。安全機能ではありません。** 認証された安全設定は UAM Project Designer でスキャナに書き込み、試験片で検出を確認してください。このアプリはスキャナに書き込みません。
 
+![安全領域モニタ（2D 上面図）](docs/img/u_monitor.png)
+
 ## 構成
 
 ```
@@ -34,15 +36,31 @@ uam_hmi/
 ```
 
 - サーバーが gRPC-Web を直接扱うので、プロキシ（Envoy など）は要りません。画面のファイルも同じサーバーが配信します。
-- 必須の依存は Protocol Buffers だけです。STEP モデルの表示には、任意で OpenCASCADE を使います。
+- 必要な依存は Protocol Buffers と OpenCASCADE（STEP モデルの読み込み）です。
 - 画面の文字（Noto Sans JP）と描画エンジンも同梱しているので、インターネットのない現場でも表示できます。
 - スキャナ1台につき1本の接続をサーバーが保ちます。ブラウザを何台つないでも、スキャナの負荷は増えません。
 
 ## 画面
 
-- **安全領域モニタ**：ロボットの外形、各 UAM の有効エリアの防護・警告領域、測距点を重ねて表示します。2D 上面図と 3D 表示を切り替えられます。右側に UAM ごとの状態（OSSD、検出、エラー、窓の汚れ、領域データとの食い違い）を表示します。下の「画面を保存」（PNG）と「録画開始」（GIF、最長2分）は、サイドバーや状態カードを含む画面全体を記録します。
-- **エリア編集**（管理者モード）：UAM ごとの領域を編集します。新規作成、XML・JSON を開く、スキャナから読出し、頂点の編集、図形の生成、AGV 防護距離の目安、チェック、JSON、Project Designer 用 XML の保存・コピーができます。「モニタに反映」でサーバーに保存し、モニタの表示に使います。
-- **機器設定**（管理者モード）：ロボットの名前・高さ・外形、UAM の IP アドレス・取得方式・取付位置（x, y, 高さ, 向き）、3D モデルを設定します。接続の診断もここにあります。
+画面の写真は、UAM 4 台（左前：シミュレーション、右後：疑似スキャナ、右前：設定未完了（0x66）、左後：未接続）の構成で撮ったものです。
+
+### 安全領域モニタ
+
+ロボットの外形、各 UAM の有効エリアの防護・警告領域、測距点を重ねて表示します。2D 上面図（上の写真）と 3D 表示を切り替えられます。右側に UAM ごとの状態（OSSD、検出、エラー、窓の汚れ、領域データとの食い違い）を表示します。下の「画面を保存」（PNG）と「録画開始」（GIF、最長2分）は、サイドバーや状態カードを含む画面全体を記録します。
+
+![安全領域モニタ（3D 表示）](docs/img/u_monitor_3d.png)
+
+### エリア編集（管理者モード）
+
+UAM ごとの領域を編集します。新規作成、XML・JSON を開く、スキャナから読出し、頂点の編集、図形の生成、AGV 防護距離の目安、チェック、JSON、Project Designer 用 XML の保存・コピーができます。「モニタに反映」でサーバーに保存し、モニタの表示に使います。
+
+![エリア編集](docs/img/u_editor.png)
+
+### 機器設定（管理者モード）
+
+ロボットの名前・高さ・外形、UAM の IP アドレス・取得方式・取付位置（x, y, 高さ, 向き）、3D モデルを設定します。接続の診断もここにあります。
+
+![機器設定](docs/img/u_settings.png)
 
 管理者モードはボタンで切り替えるだけで、パスワードはありません。
 
@@ -56,23 +74,53 @@ uam_hmi/
 - ロボットのモデルは、ロボット基準（x 前方、y 左、z 上、床が z = 0）に置きます。「外形をモデルから作る」を押すと、モデルを上から見た外形を 2D 表示用の外形にします。
 - モデルを読み込むまでは、仮の図形（`frontend/lib/view3d.dart` の `addPlaceholderRobot`）で表示します。
 
-## Windows でのビルドと起動
+## インストール（クリーンな PC から）
 
-必要なもの：Visual Studio 2022（C++）、CMake、Flutter、vcpkg（`%USERPROFILE%\vcpkg`。protobuf は build.ps1 が入れます）。
+詳しい説明、所要時間と空き容量の目安、実機をつないで使い始める手順、別の PC（パネル PC など）への配置は、[開発者マニュアル](docs/uam_hmi_developer_manual.pdf)の「3 インストール」にあります。`<organization>` は、公開している GitHub の組織名（またはユーザー名）に置き換えてください。
 
-STEP モデルを使う場合は、ビルド済みの OpenCASCADE を `%USERPROFILE%\occt-env` に入れておきます。build.ps1 は、これがあれば自動で使い、DLL を実行ファイルの横にコピーします。
+### Windows 11
+
+最初に、次の 3 つをそれぞれのインストーラーで入れておきます（管理者権限が必要です）。
+
+- **Git**（https://git-scm.com/）
+- **CMake 3.16 以降**（https://cmake.org/download/）：PATH に追加する設定で入れます。
+- **Visual Studio 2022**：ワークロード「C++ によるデスクトップ開発」を入れます。
+
+続けて、PowerShell で上から順に実行します（インターネット接続が必要です）。
 
 ```powershell
-# OpenCASCADE（任意）：conda-forge のビルド済みパッケージを micromamba で入れる
-micromamba create -y -p $env:USERPROFILE\occt-env -c conda-forge "occt=8.0.1=novtk*"
+# 1. スクリプトの実行を許可する（build.ps1 を動かすため）
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
+# 2. vcpkg（protobuf は build.ps1 が初回に入れる。約 20 分）
+git clone https://github.com/microsoft/vcpkg $env:USERPROFILE\vcpkg
+& $env:USERPROFILE\vcpkg\bootstrap-vcpkg.bat -disableMetrics
+
+# 3. Flutter
+git clone --depth 1 -b stable https://github.com/flutter/flutter.git $env:USERPROFILE\flutter
+& $env:USERPROFILE\flutter\bin\flutter.bat precache --web
+
+# 4. micromamba（実行ファイル 1 つ。インストーラーはない）
+New-Item -ItemType Directory -Force $env:USERPROFILE\micromamba
+Invoke-WebRequest https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-win-64 -OutFile $env:USERPROFILE\micromamba\micromamba.exe
+
+# 5. OpenCASCADE 8.0.1（VTK なしの版。数分）
+& $env:USERPROFILE\micromamba\micromamba.exe create -y -p $env:USERPROFILE\occt-env -c conda-forge "occt=8.0.1=novtk*"
+
+# 6. ソースを取得してビルドする（最後に「OK: …uam_hmi.exe」と出れば成功）
+git clone https://github.com/<organization>/uam_hmi.git $env:USERPROFILE\uam_hmi
+cd $env:USERPROFILE\uam_hmi
 .\build.ps1
+
+# 7. 起動する
 .\server\build\Release\uam_hmi.exe
 ```
 
-vcpkg の `opencascade` でも使えますが、ソースからのビルドに1時間以上かかります。
+ブラウザ（Google Chrome）で http://127.0.0.1:8080/ を開きます。初回は `config.json` が作られ、シミュレーションの UAM 2 台（左前・右後）で動きます。実機は「機器設定」で「実機」を選び、IP アドレスを入れて保存します。
 
-ブラウザで http://127.0.0.1:8080/ を開きます。初回は `config.json` が作られ、シミュレーションの UAM 2台（左前・右後）で動きます。実機は「機器設定」で「実機」を選び、IP アドレスを入れて保存します。
+- `build.ps1` は、最初に必要なもの（Git、CMake、Visual Studio 2022、vcpkg、Flutter、OpenCASCADE）がそろっているかを調べます。足りないものがあると、その一覧と入れ方を表示して、ビルドを始めずに止まります。
+- ZIP でダウンロードした場合は、展開したフォルダで `Get-ChildItem -Recurse | Unblock-File` を実行してから `.\build.ps1` を実行します。
+- ビルドした PC とは別の PC で動かすときは、`server\build\Release\` の `uam_hmi.exe`、`web\`、DLL をまとめてコピーし、コピー先に Microsoft の配布ページから「Visual C++ 再頒布可能パッケージ（x64）」を入れます。
 
 | オプション | 既定 | 内容 |
 | --- | --- | --- |
@@ -82,20 +130,34 @@ vcpkg の `opencascade` でも使えますが、ソースからのビルドに1�
 | `--data` | data | 領域データ（`areas_<ID>.json`、uam-area/1 形式）と 3D モデル（`model_*`）の保存先 |
 | `--web` | 実行ファイルの横の `web` | 画面のファイル |
 
-## Ubuntu / ROS 2 Humble
-
-ROS 2 のワークスペースに置くと、colcon で ROS 2 パッケージ `uam_hmi` としてビルドできます。ROS のトピック通信はしません。
+### Ubuntu（ROS なし）
 
 ```bash
-sudo apt install libprotobuf-dev protobuf-compiler
-# STEP モデルを使う場合（OpenCASCADE 7.5）
-sudo apt install libocct-data-exchange-dev libocct-ocaf-dev libocct-visualization-dev libocct-modeling-algorithms-dev
-cd ~/ros2_ws/src && ln -s /path/to/uam_hmi .
-cd ~/ros2_ws && colcon build --packages-select uam_hmi
-ros2 run uam_hmi uam_hmi --listen 0.0.0.0
+sudo apt update
+sudo apt install -y git g++ cmake make libprotobuf-dev protobuf-compiler \
+  libocct-data-exchange-dev libocct-ocaf-dev libocct-visualization-dev libocct-modeling-algorithms-dev \
+  libocct-modeling-data-dev libocct-foundation-dev
+git clone https://github.com/<organization>/uam_hmi.git ~/uam_hmi
+cd ~/uam_hmi
+./build.sh
+./server/build/uam_hmi
 ```
 
-画面のファイル（`frontend/build/web`）は OS に依存しないので、Windows でビルドしたものをコピーして使えます。ビルド時に `frontend/build/web` があれば、パッケージに一緒にインストールされます。ROS なしで Linux 上に作る場合は `./build.sh` を使います。
+画面のファイル（`frontend/build/web`）は OS に依存しないので、Windows でビルドしたものを同じ場所にコピーして使えます。Linux に Flutter を入れれば、`build.sh` が画面もビルドします（開発者マニュアル参照）。
+
+### ROS 2 Humble（Ubuntu 22.04）
+
+ROS 2 パッケージ `uam_hmi` としてビルドできます。ROS のトピック通信はしません。ROS 2 Humble と colcon（`python3-colcon-common-extensions`）を公式の手順で入れ、上の Ubuntu と同じ apt のパッケージを入れてから、次を実行します。
+
+```bash
+mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src
+git clone https://github.com/<organization>/uam_hmi.git
+# ここで uam_hmi/frontend/build/web に画面のファイルを置く（Windows でビルドしたものをコピー）
+source /opt/ros/humble/setup.bash
+cd ~/ros2_ws && colcon build --packages-select uam_hmi
+source install/setup.bash
+ros2 run uam_hmi uam_hmi --listen 0.0.0.0
+```
 
 ## テスト
 
@@ -135,6 +197,7 @@ ros2 run uam_hmi uam_hmi --listen 0.0.0.0
 | 安全に関わる確認 | 実機の領域に物を入れたときの画面の表示と OSSD の一致、試験片による確認、実機でのエラー（ロックアウト、光学窓の汚れ、レーザー停止）の表示 |
 | Project Designer | 出力した XML を Project Designer に取り込んで UAM に書き込む作業 |
 | ブラウザ・端末 | Edge、Firefox、Safari、タブレットとタッチ操作、別の PC からネットワーク越しに開くこと |
+| インストール | クリーンな PC でインストールの手順を最初から最後まで通すこと（確認したのは vcpkg・Flutter・micromamba・OpenCASCADE の導入とビルド・起動まで。Git・CMake・Visual Studio の導入、スクリプト実行の許可、GitHub からの取得は未実行）、開発ツールのない PC への配置 |
 | 運用 | 長時間の連続運転、無線 LAN での利用 |
 
 ## 制約

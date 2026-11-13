@@ -81,7 +81,9 @@ if(OpenCASCADE_FOUND)
   target_compile_definitions(uam_hmi_core PRIVATE UAM_WITH_STEP)
   message(STATUS "STEP models: OpenCASCADE ${OpenCASCADE_VERSION} (${UAM_OCCT_LIBS})")
 else()
-  message(STATUS "STEP models: OpenCASCADE not found, model upload disabled")
+  message(WARNING "OpenCASCADE was not found: the server is built without STEP models (model upload "
+                  "is disabled). Install it (Windows: micromamba, see README.md; Ubuntu: the libocct-*-dev "
+                  "packages) and configure again.")
 endif()
 
 # ---- server

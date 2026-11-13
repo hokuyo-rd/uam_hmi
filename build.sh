@@ -2,7 +2,9 @@
 # SPDX-FileCopyrightText: 2026 HOKUYO AUTOMATIC CO., LTD.
 # SPDX-License-Identifier: Apache-2.0
 # Linux build without ROS (e.g. Ubuntu 22.04):
-#   sudo apt install g++ cmake libprotobuf-dev protobuf-compiler
+#   sudo apt install g++ cmake libprotobuf-dev protobuf-compiler \
+#     libocct-data-exchange-dev libocct-ocaf-dev libocct-visualization-dev \
+#     libocct-modeling-algorithms-dev libocct-modeling-data-dev libocct-foundation-dev
 #   ./build.sh
 # The web app is built with Flutter when it is installed; otherwise copy frontend/build/web from
 # a machine that has it (the files are the same on every OS).
